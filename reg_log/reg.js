@@ -33,7 +33,7 @@ safeUser.password = undefined
 const token = jwt.sign(
   { username: user.username, id: user.id },
   process.env.JWT_SECRET,
-  { expiresIn: '1h' }
+  { expiresIn: '5h' }
 )
 
 return res.status(201).json({

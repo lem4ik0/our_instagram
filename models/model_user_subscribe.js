@@ -6,9 +6,19 @@ const userSubscribe = sequelize.define('user_subscribe', {
         type: DataTypes.INTEGER,
         allowNull: false        
     },
-    subscribeChannel: {
-        type: DataTypes.STRING       
+    subscribeChannelId: {
+        type: DataTypes.INTEGER,
+        allowNull:false       
+    },
+    subscriptions:{
+        type:DataTypes.BIGINT,
+        allowNull:true
+    },
+    subscribers:{
+        type:DataTypes.BIGINT,
+        allowNull:true
     }
+
 });
 
 module.exports = userSubscribe;

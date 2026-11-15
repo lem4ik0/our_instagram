@@ -44,6 +44,23 @@ isactive: {
     type: DataTypes.BOOLEAN,
     defaultValue: true
   },
+
+  subscribers:{
+    type: DataTypes.BIGINT,
+    allowNull: true,
+    defaultValue: null
+  },
+  posts:{
+  type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null
+
+  },
+  subscriptions:{
+    type: DataTypes.BIGINT,
+    allowNull: true,
+    defaultValue: null
+  }
 },
 {
   tableName: 'users',

@@ -8,12 +8,7 @@ const PostUser = sequelize.define('PostUser', {
     allowNull: false,
     
   },
-  
-}, {
-  tableName: 'post_users',
-  timestamps: true
-},
-{ text_of_post:  {
+  text_of_post:  {
     type: DataTypes.STRING,
     
   },
@@ -28,7 +23,15 @@ date_of_post: {
   image_post_url: {
 type: DataTypes.STRING,
 allowNull: true 
-  }
-})
+  },
+  likes:{
+    type: DataTypes.INTEGER,
+    defaultValue: 0
+  },
+  
+}, {
+  tableName: 'post_users',
+  timestamps: true
+});
 
 module.exports = PostUser;
