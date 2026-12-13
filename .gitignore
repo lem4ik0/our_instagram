@@ -1,0 +1,6 @@
+node_modules/
+.env
+.postman/
+postman/
+postman_globals/
+uploads/
