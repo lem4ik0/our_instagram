@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import './pages.css';
 import homeIcon from "../images/house-front-view-svgrepo-com.svg"
 import searchIcon from "../images/search-svgrepo-com.svg"
@@ -18,6 +18,7 @@ import { likePost } from '../https/userApi';
 import { removeLikePost } from '../https/userApi';
 import { Link } from 'react-router-dom';
 import { getLikes } from '../https/userApi'
+import { getqnotf } from '../https/userApi'
 
 
 
@@ -29,13 +30,38 @@ export default function Menu() {
   const [posts,setPosts] = React.useState([])
   const [ssubscribe,setSubscribe] = React.useState({})
   const [likes,setLike] = React.useState({})
+  const loadMoreRef = React.useRef(null)
+  const loadingRef = React.useRef(false)
+  const [hasMore, setHasMore] = React.useState(true)
+  const [qnotf,setQnotf] = useState()
+  const limit = 10
+
   
 
+  const loadMore = React.useCallback(async () => {
+  if (loadingRef.current || !hasMore) return;
+
+  loadingRef.current = true;
+  try {
+    const nextPosts = await getPosts(limit, posts.length);
+    setPosts(currentPosts => [...currentPosts, ...nextPosts]);
+
+    if (nextPosts.length < limit) setHasMore(false);
+  } finally {
+    loadingRef.current = false;
+  }
+}, [hasMore, limit, posts.length]);
+
   React.useEffect(()=>{
-    getPosts()
-    .then(setPosts)
+    loadMore()
     .catch(error => console.error("Try again"));
   },[]);
+
+  React.useEffect(()=>{
+    getqnotf()
+    .then(setQnotf)
+    .catch(error => console.error("Try again"))
+  },[])
 
   React.useEffect(()=>{
     getSubscriptions()
@@ -61,6 +87,20 @@ export default function Menu() {
    })
    .catch(error => console.error("Try again"));
   },[])
+
+  React.useEffect(() => {
+  const marker = loadMoreRef.current;
+  if (!marker || !hasMore) return;
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      loadMore().catch(error => console.error(error));
+    }
+  }, { rootMargin: '200px' });
+
+  observer.observe(marker);
+  return () => observer.disconnect();
+}, [hasMore, loadMore]);
 
 
 
@@ -151,6 +191,7 @@ export default function Menu() {
     <div className="text_post">{post.text_of_post}</div>
   </article>
 ))}
+  <div ref={loadMoreRef} style={{ height: 1 }} />
       </div>
       </div>
 
@@ -168,17 +209,19 @@ export default function Menu() {
      <img src={searchIcon} alt="" className="search-img" />
      <span className="search-text">Search</span>
      </a>
-     <a href="/auth/menu" className="reels-ref">
-     <img src={reelsIcon} alt="" className="reels-img" />
-     <span className="reels-text">Reels</span>
-     </a>
      <a href="/auth/menu/chat" className="messages-ref">
      <img src={messagesIcon} alt="" className="messages-img" />
      <span className="messages-text">Messages</span>
      </a>
-     <a href="/auth/menu" className="notifications-ref">
+     <a href="/auth/menu/notifications" className="notifications-ref">
      <img src={notificationsIcon} alt="" className="notifications-img" />
      <span className="notifications-text">Notifications</span>
+     <div className="qnotf">
+     {qnotf != 0 ?
+     <div >{qnotf}</div>
+     : <div></div>
+     }
+     </div>
      </a>
      <a href={userId ? `/auth/menu/profile/${userId}` : '/auth'} className="create-ref">
      <img src={createIcon} alt="" className="create-img" />
@@ -188,7 +231,7 @@ export default function Menu() {
     <img src={avatar || default_Avatar} alt="" className="profile-img" />
      <span className="profile-text">Profile</span>
      </a>
-     <a  href="/auth" className="logout-ref">
+     <a href="/auth" className="logout-ref">
       <span className="logout">Log out</span>
       </a>
      </nav>

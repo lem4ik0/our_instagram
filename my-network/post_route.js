@@ -46,6 +46,17 @@ if(!token) return res.sendStatus(401);
     const { id } = jwt.verify(token, process.env.jwt_SECRET);
     const username = await User.findAll()
     const avatar = await User.findAll()
+    const limitParam = Number.parseInt(req.query.limit, 10);
+    const skipParam = Number.parseInt(req.query.skip, 10);
+    const limit =
+     Number.isInteger(limitParam) && limitParam > 0
+    ? Math.min(limitParam, 30)
+    : 10;
+
+    const skip =
+    Number.isInteger(skipParam) && skipParam >= 0
+    ? skipParam
+    : 0;
     const posts = await PostUser.findAll({
   include: [{
     model: User,
@@ -53,6 +64,8 @@ if(!token) return res.sendStatus(401);
     attributes: ['avatar','username'],
   }],
   order: [['createdAt', 'DESC']],
+  limit,
+  offset: skip,
 });
 
 return res.json(posts);

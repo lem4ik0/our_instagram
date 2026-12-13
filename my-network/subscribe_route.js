@@ -2,6 +2,7 @@ const { Router } = require('express');
 const jwt = require('jsonwebtoken');
 const User = require('../models/model_user.js');
 const userSubscribe = require('../models/model_user_subscribe.js');
+const Notification = require('../models/model_notification.js')
 const { where } = require('sequelize');
 userSubscribe.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
@@ -23,6 +24,11 @@ router_sub.post('/subscribe', async(req,res)=>{
             const updatedSubscribers = currentSubscribers + 1;
             await currentUser.update({ subscriptions: updatedSubscriptions });
             await targetUser.update({ subscribers: updatedSubscribers });
+       await Notification.create({
+        userId:subscribeChannelId,
+        targetId:id,
+        typeNotf:'subscribe',
+        })
     const subscribe = await userSubscribe.create({
     userId:id,
     subscribeChannelId:subscribeChannelId,

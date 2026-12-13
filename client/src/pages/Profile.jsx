@@ -19,6 +19,9 @@ import { getDataForProfile } from '../https/userApi'
 import { subscribe } from '../https/userApi'
 import { unsubscribe } from '../https/userApi'
 import { getSubscriptions } from '../https/userApi'
+import { getqnotf } from '../https/userApi'
+import { createConversation } from '../https/userApi'
+import { useNavigate } from 'react-router-dom';
 
 
 
@@ -26,8 +29,6 @@ export default function Profile() {
   const userId = localStorage.getItem('userId')
   const ownavatar = localStorage.getItem('avatar')
   const defAvatar = default_Avatar
-  const ssubscriptions = localStorage.getItem('subscriptions')
-  const ssubscribers = localStorage.getItem('subscribers_user')
   const [username,setUsername] = React.useState('')
   const { profileId } = useParams()
   const isOwnProfile = Number(userId) === Number(profileId)
@@ -39,8 +40,14 @@ export default function Profile() {
   const [myposts,setMyPosts] = React.useState([])
   const [subscriptions, setSubscriptions] = React.useState(0);
   const [subscribers, setSubscribers] = React.useState(0);
-   const [ssubscribe,setSubscribe] = React.useState({})
-  //myposts[0]?.user?.posts ?? 0
+  const [ssubscribe,setSubscribe] = React.useState({})
+  const [qnotf,setQnotf] = React.useState()
+  const navigate = useNavigate();
+  React.useEffect(()=>{
+      getqnotf()
+      .then(setQnotf)
+      .catch(error => console.error("Try again"))
+    },[])
   const handleAvatarChange = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -94,6 +101,16 @@ setErrorMessage(err.response?.data?.message || err.message || 'Error, try again'
       }
       
     }
+
+    const handleConversation = async ()=>{
+      try {
+      const conversation = await createConversation(profileId)
+      navigate(`/auth/menu/chat/${conversation.id}`)
+      } catch (error) {
+        console.error(error)
+      }
+     
+    }
   
     const handleUnsubscribe = async (targetId)=>{
       try {
@@ -111,7 +128,7 @@ setErrorMessage(err.response?.data?.message || err.message || 'Error, try again'
 React.useEffect(()=>{
     getMyPosts(profileId)
     .then(setMyPosts)
-    .catch(error => console.error("Try again"));
+    .catch(console.error("Try again"));
   },[profileId]);
 
 React.useEffect(()=>{
@@ -213,6 +230,16 @@ React.useEffect(()=>{
     {ssubscribe[profileId] ? 'Unsubscribe' : 'Subscribe'}
   </button>
 )}
+
+  {isOwnProfile ? 
+    <div></div>
+     :
+    (<div>
+      <button className='conversation-btn' onClick={handleConversation}>
+        Message
+      </button>
+    </div>)
+  }
       <span className="error-message-avatar">{errorMessage && <p role="alert">{errorMessage}</p>}</span>
       <div className="container-posts-subscribers-subscriptions">
       <div className="posts_profile">
@@ -255,18 +282,20 @@ React.useEffect(()=>{
      <img src={searchIcon} alt="" className="search-img" />
      <span className="search-text">Search</span>
      </a>
-     <a href="/auth/menu" className="reels-ref">
-     <img src={reelsIcon} alt="" className="reels-img" />
-     <span className="reels-text">Reels</span>
-     </a>
      <a href="/auth/menu/chat" className="messages-ref">
      <img src={messagesIcon} alt="" className="messages-img" />
      <span className="messages-text">Messages</span>
      </a>
-     <a href="/auth/menu" className="notifications-ref">
-     <img src={notificationsIcon} alt="" className="notifications-img" />
-     <span className="notifications-text">Notifications</span>
-     </a>
+      <a href="/auth/menu/notifications" className="notifications-ref">
+         <img src={notificationsIcon} alt="" className="notifications-img" />
+         <span className="notifications-text">Notifications</span>
+         <div className="qnotf">
+         {qnotf != 0 ?
+         <div >{qnotf}</div>
+         : <div></div>
+         }
+         </div>
+         </a>
      
      <a href={userId ? `/auth/menu/profile/${userId}` : '/auth'} className="create-ref">
      <img src={createIcon} alt="" className="create-img" />

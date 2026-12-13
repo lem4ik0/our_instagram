@@ -58,8 +58,10 @@ export const createPost = async(username,avatar,text_post, imageUrl,id)=>{
     return data;
 }
 
-export const getPosts = async()=>{
-    const {data} = await $authHost.get('posts')
+export const getPosts = async(limit,skip)=>{
+    const {data} = await $authHost.get('posts',{
+        params:{ limit, skip }
+    })
     return data
 }
 
@@ -143,9 +145,76 @@ export const getLikes = async()=>{
     return data
 }
 
+export const getNotificationsRead = async()=>{
+    const { data } = await $authHost.get('notification-read')
+    return data
+}
+
+export const getNotificationsNotRead = async()=>{
+    const { data } = await $authHost.get('notification-notread')
+    return data
+}
+
+export const changeStatusNotf = async(notifications)=>{
+    const { data } = await $authHost.patch('notifications-status-change',{ notifications })
+    return data
+}
+
+
+export const deleteNotification = async(notification)=>{
+    const { data } = await $authHost.delete('delete-notification', {
+        data: { notification }
+    })
+    return data
+}
+
+export const getqnotf = async()=>{
+    const { data } = await $authHost.get('get-notread-notifications')
+    return data
+}
+
+export const createConversation = async(profileId)=>{
+    const { data } = await $authHost.post('create-conversation',{
+        profileId
+    })
+    return data
+}
+
+export const getMyConversations = async()=>{
+const { data } = await $authHost.get('my-conversations')
+return data
+}
+
+export const getMyConversation = async(conversationId)=>{
+const { data } = await $authHost.get('get-conversation-byId',{
+    params:{ conversationId:conversationId }
+})
+return data
+}
+
+export const sendMessage = async(conversationId,text)=>{
+    const { data } = await $authHost.post(
+        'create-message',
+        { text },
+        { params: { conversationId } }
+    )
+    return data
+}
+
+export const getMessages = async (conversationId,skip)=>{
+    const { data } = await $authHost.get('getmessages',{
+            params:{conversationId,skip}
+        }
+    )
+    return data
+}
+
 
 export const check = async()=>{
 
 const responce=await $authHost.post('auth')
 return responce
 }
+
+
+

@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/model_user.js');
 const PostUser = require('../models/model_post_user.js');
 const userLike = require('../models/model_user_like.js')
+const Notification = require('../models/model_notification.js')
 const { where } = require('sequelize');
 userLike.belongsTo(PostUser,{foreignKey: 'postId', as:'post'})
 const router_like = Router();
@@ -21,6 +22,14 @@ if(!token)return res.sendStatus(401)
     userId: id,
     postId: postId
    }) 
+   if(id!=post.userId){
+   await Notification.create({
+    userId:post.userId,
+    targetId:id,
+    typeNotf:'like',
+    image_post:post.image_post_url,
+   })
+}
 return res.json(updLikes)
 
 

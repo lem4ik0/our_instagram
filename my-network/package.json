@@ -19,6 +19,7 @@
     "express": "^5.2.1",
     "multer": "^2.4.0",
     "sequelize": "^6.37.8",
+    "socket.io": "^4.8.4",
     "sqlite": "^5.1.1",
     "sqlite3": "^6.0.1",
     "sqliter": "^0.0.2-security"

@@ -11,6 +11,7 @@ import { getPosts } from '../https/userApi'
 import { getMyPosts } from '../https/userApi'
 import { searchUser } from '../https/userApi'
 import { Link } from 'react-router-dom';
+import { getqnotf } from '../https/userApi'
 
 
 export default function Search() {
@@ -19,6 +20,12 @@ export default function Search() {
   const [search,setSearch] = React.useState("")  
   const [users,setUsers] = React.useState([])
   const timer = React.useRef(null)
+  const [qnotf,setQnotf] = React.useState()
+    React.useEffect(()=>{
+        getqnotf()
+        .then(setQnotf)
+        .catch(error => console.error("Try again"))
+      },[])
   
   const handleSearch = (value)=>{
     clearTimeout(timer.current)
@@ -67,18 +74,20 @@ export default function Search() {
          <img src={searchIcon} alt="" className="search-img" />
          <span className="search-text">Search</span>
          </a>
-         <a href="/auth/menu" className="reels-ref">
-         <img src={reelsIcon} alt="" className="reels-img" />
-         <span className="reels-text">Reels</span>
-         </a>
          <a href="/auth/menu/chat" className="messages-ref">
          <img src={messagesIcon} alt="" className="messages-img" />
          <span className="messages-text">Messages</span>
          </a>
-         <a href="/auth/menu" className="notifications-ref">
-         <img src={notificationsIcon} alt="" className="notifications-img" />
-         <span className="notifications-text">Notifications</span>
-         </a>
+        <a href="/auth/menu/notifications" className="notifications-ref">
+                 <img src={notificationsIcon} alt="" className="notifications-img" />
+                 <span className="notifications-text">Notifications</span>
+                 <div className="qnotf">
+                 {qnotf != 0 ?
+                 <div >{qnotf}</div>
+                 : <div></div>
+                 }
+                 </div>
+                 </a>
          <a href={userId ? `/auth/menu/profile/${userId}` : '/auth'} className="create-ref">
          <img src={createIcon} alt="" className="create-img" />
          <span className="create-text">Create</span>
