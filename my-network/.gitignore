@@ -3,3 +3,5 @@ node_modules/
 postman/
 uploads/
 /node_modules
+.postman/
+postman_globals/
